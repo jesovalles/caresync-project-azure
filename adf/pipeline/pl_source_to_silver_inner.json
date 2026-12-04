@@ -178,16 +178,20 @@
 				"typeProperties": {
 					"notebookPath": "/caresyn-repo/caresync-project-azure/databricks/bronze_to_silver",
 					"baseParameters": {
-						"source_system": {
-							"value": "@activity('Read Table Details').output.firstRow.source_system",
-							"type": "Expression"
-						},
 						"table_name": {
 							"value": "@activity('Read Table Details').output.firstRow.bronze_table_name",
 							"type": "Expression"
 						},
 						"landing_timestamp": {
 							"value": "@variables('start_time')",
+							"type": "Expression"
+						},
+						"merge_keys": {
+							"value": "@coalesce(activity('Read Table Details').output.firstRow.merge_keys, '')",
+							"type": "Expression"
+						},
+						"load_type": {
+							"value": "@activity('Read Table Details').output.firstRow.load_type",
 							"type": "Expression"
 						}
 					}
