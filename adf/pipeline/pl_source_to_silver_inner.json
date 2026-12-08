@@ -369,8 +369,7 @@
 		],
 		"parameters": {
 			"table_id": {
-				"type": "string",
-				"defaultValue": "1"
+				"type": "string"
 			},
 			"container": {
 				"type": "string"
@@ -379,8 +378,7 @@
 				"type": "string"
 			},
 			"adf_run_id": {
-				"type": "string",
-				"defaultValue": "a4"
+				"type": "string"
 			}
 		},
 		"variables": {
