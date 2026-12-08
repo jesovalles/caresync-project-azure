@@ -3,15 +3,18 @@
 # MAGIC %md
 # MAGIC # NB_hospital_daily_summary
 # MAGIC
-# MAGIC Builds `caresync.gold.hospital_daily_summary` from silver lab results with hospital and calendar enrichment, then validates daily trends and sample output.
+# MAGIC Contruye `caresync.gold.hospital_daily_summary` apartir de lab_results en capa silver con enriquecimiento de hospitals y calendar, y luego valida las tendencias diarias y una muestra de salida.
 
 # COMMAND ----------
 
 # DBTITLE 1,Create hospital daily summary gold table
 # MAGIC %sql
+# MAGIC -- Crea el esquema Gold si todavía no existe.
 # MAGIC CREATE SCHEMA IF NOT EXISTS caresync.gold;
 # MAGIC
+# MAGIC -- Reconstruye la tabla Gold completa en cada ejecución (no es una carga incremental).
 # MAGIC CREATE OR REPLACE TABLE caresync.gold.hospital_daily_summary AS
+# MAGIC -- CTE 1: agrega los resultados de laboratorio por hospital y fecha.
 # MAGIC WITH daily_metrics AS (
 # MAGIC   SELECT
 # MAGIC     hospital_id,
@@ -24,6 +27,7 @@
 # MAGIC   FROM caresync.silver.lab_results
 # MAGIC   GROUP BY hospital_id, test_date
 # MAGIC ),
+# MAGIC -- CTE 2: incorpora atributos del hospital y del calendario y calcula tasas.
 # MAGIC enriched AS (
 # MAGIC   SELECT
 # MAGIC     dm.hospital_id,
@@ -44,6 +48,7 @@
 # MAGIC   LEFT JOIN caresync.silver.calendar AS c
 # MAGIC     ON CAST(date_format(dm.summary_date, 'yyyyMMdd') AS INT) = c.date_key
 # MAGIC )
+# MAGIC -- Proyección final: incluye métricas, atributos y comparaciones temporales.
 # MAGIC SELECT
 # MAGIC   hospital_id,
 # MAGIC   hospital_name,
@@ -74,6 +79,9 @@
 # COMMAND ----------
 
 # DBTITLE 1,Return hospital daily summary record count
+# Carga la tabla Gold como un DataFrame de Spark.
 updated_df = spark.table("caresync.gold.hospital_daily_summary")
+# Ejecuta una acción de Spark para contar las filas de la tabla.
 record_count = updated_df.count()
+# Finaliza el notebook y devuelve el conteo como texto al proceso que lo invoca.
 dbutils.notebook.exit(str(record_count))

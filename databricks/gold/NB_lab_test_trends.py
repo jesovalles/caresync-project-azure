@@ -3,15 +3,18 @@
 # MAGIC %md
 # MAGIC # NB_lab_test_trends
 # MAGIC
-# MAGIC Builds `caresync.gold.lab_test_trends` from monthly lab-result aggregates with optional calendar enrichment, then validates month-over-month trend columns and sample output.
+# MAGIC Construye `caresync.gold.lab_test_trends` a partir de agregaciones mensuales de lab_results con enriquecimiento de calendario, y luego valida las columnas de tendencia mes a mes y una muestra de salida.
 
 # COMMAND ----------
 
 # DBTITLE 1,Create lab test trends gold table
 # MAGIC %sql
+# MAGIC -- Crea el esquema Gold si todavía no existe.
 # MAGIC CREATE SCHEMA IF NOT EXISTS caresync.gold;
 # MAGIC
+# MAGIC -- Reconstruye la tabla Gold completa en cada ejecución (no es una carga incremental).
 # MAGIC CREATE OR REPLACE TABLE caresync.gold.lab_test_trends AS
+# MAGIC -- CTE 1: agrega los resultados Silver por tipo de prueba, año y mes.
 # MAGIC WITH monthly_metrics AS (
 # MAGIC   SELECT
 # MAGIC     test_name,
@@ -24,6 +27,7 @@
 # MAGIC   FROM caresync.silver.lab_results
 # MAGIC   GROUP BY test_name, year(test_date), month(test_date), date_trunc('month', test_date)
 # MAGIC ),
+# MAGIC -- CTE 2: enriquece las métricas con atributos temporales y tasas porcentuales.
 # MAGIC enriched AS (
 # MAGIC   SELECT
 # MAGIC     mm.test_name,
@@ -40,6 +44,7 @@
 # MAGIC   LEFT JOIN caresync.silver.calendar AS c
 # MAGIC     ON CAST(date_format(mm.month_start_date, 'yyyyMMdd') AS INT) = c.date_key
 # MAGIC )
+# MAGIC -- Proyección final: incorpora indicadores de tendencia por tipo de prueba.
 # MAGIC SELECT
 # MAGIC   test_name,
 # MAGIC   year,
@@ -66,6 +71,9 @@
 # COMMAND ----------
 
 # DBTITLE 1,Return lab test trends record count
+# Carga la tabla Gold como un DataFrame de Spark.
 updated_df = spark.table("caresync.gold.lab_test_trends")
+# Ejecuta una acción de Spark para contar las filas de la tabla.
 record_count = updated_df.count()
+# Finaliza el notebook y devuelve el conteo como texto al proceso que lo invoca.
 dbutils.notebook.exit(str(record_count))

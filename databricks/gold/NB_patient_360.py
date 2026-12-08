@@ -1,17 +1,23 @@
 # Databricks notebook source
+# /// script
+# [tool.databricks.environment]
+# environment_version = "6"
+# ///
 # DBTITLE 1,Patient 360 Overview
 # MAGIC %md
 # MAGIC # NB_patient_360
 # MAGIC
-# MAGIC Builds `caresync.gold.patient_360` from the silver patient, hospital, insurance, and lab result tables defined in the STTM workbook, then validates the output schema and sample rows.
+# MAGIC Construye `caresync.gold.patient_360` a partir de las tablas en capa silver patient, hospital, insurance, and lab_results definidas en el libro STTM y luego valida el esquema de salida y una muestra de registros.
 
 # COMMAND ----------
 
 # DBTITLE 1,Create patient 360 gold table
 # MAGIC %sql
+# MAGIC -- Crea el esquema Gold si todavía no existe.
 # MAGIC CREATE SCHEMA IF NOT EXISTS caresync.gold;
-# MAGIC
+# MAGIC -- Reconstruye la tabla Gold completa en cada ejecución (no es una carga incremental).
 # MAGIC CREATE OR REPLACE TABLE caresync.gold.patient_360 AS
+# MAGIC -- CTE: consolida el historial de laboratorio a nivel de paciente antes de unirlo con las dimensiones.
 # MAGIC WITH lab_results_agg AS (
 # MAGIC   SELECT
 # MAGIC     patient_id,
@@ -22,6 +28,7 @@
 # MAGIC   FROM caresync.silver.lab_results
 # MAGIC   GROUP BY patient_id
 # MAGIC )
+# MAGIC -- Proyección final Gold: integra atributos demográficos, hospital, aseguradora e indicadores clínicos.
 # MAGIC SELECT
 # MAGIC   p.patient_id,
 # MAGIC   p.first_name,
@@ -39,6 +46,7 @@
 # MAGIC   COALESCE(lra.abnormal_test_count, 0) AS abnormal_test_count,
 # MAGIC   COALESCE(lra.critical_test_count, 0) AS critical_test_count,
 # MAGIC   lra.last_test_date
+# MAGIC -- La tabla de pacientes es la base del modelo. Se espera una fila por paciente si las claves de origen y de las dimensiones son únicas.
 # MAGIC FROM caresync.silver.patients AS p
 # MAGIC LEFT JOIN caresync.silver.hospitals AS h
 # MAGIC   ON p.registered_hospital_id = h.hospital_id
@@ -50,6 +58,9 @@
 # COMMAND ----------
 
 # DBTITLE 1,Return patient 360 record count
+# Carga la tabla Gold como un DataFrame de Spark.
 updated_df = spark.table("caresync.gold.patient_360")
+# Ejecuta una acción de Spark para contar las filas de la tabla.
 record_count = updated_df.count()
+# Finaliza el notebook y devuelve el conteo como texto al proceso que lo invoca.
 dbutils.notebook.exit(str(record_count))
