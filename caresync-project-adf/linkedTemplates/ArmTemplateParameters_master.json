@@ -1,0 +1,42 @@
+{
+	"$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+	"contentVersion": "1.0.0.0",
+	"parameters": {
+		"factoryName": {
+			"value": "caresync-project-adf"
+		},
+		"ls_PostgreSql_properties_typeProperties_server": {
+			"value": "ep-floral-fog-bc0i4sm6-pooler.c-16.us-east-1.aws.neon.tech"
+		},
+		"ls_PostgreSql_properties_typeProperties_database": {
+			"value": "neondb"
+		},
+		"ls_PostgreSql_properties_typeProperties_username": {
+			"value": "neondb_owner"
+		},
+		"ls_SqlDb_properties_typeProperties_server": {
+			"value": "caresync-project-server-sql-db.database.windows.net"
+		},
+		"ls_SqlDb_properties_typeProperties_database": {
+			"value": "caresync-project-sql-db"
+		},
+		"ls_SqlDb_properties_typeProperties_userName": {
+			"value": "caresync"
+		},
+		"ls_adls_properties_typeProperties_url": {
+			"value": "https://caresyncprojectsc.dfs.core.windows.net/"
+		},
+		"ls_databricks_properties_typeProperties_existingClusterId": {
+			"value": "1130-144439-h04bwyaq"
+		},
+		"ls_kv_properties_typeProperties_baseUrl": {
+			"value": "https://caresync-project-kv.vault.azure.net/"
+		},
+		"containerUri": {
+			"value": ""
+		},
+		"containerSasToken": {
+			"value": ""
+		}
+	}
+}
