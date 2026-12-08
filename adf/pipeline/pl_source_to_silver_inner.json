@@ -68,7 +68,7 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"notebookPath": "/caresyn-repo/caresync-project-azure/databricks/landing_to_bronze",
+					"notebookPath": "/caresyn-repo/caresync-project-azure/databricks/bronze/landing_to_bronze",
 					"baseParameters": {
 						"source_system": {
 							"value": "@activity('Read Table Details').output.firstRow.source_system",
@@ -113,7 +113,7 @@
 				},
 				"userProperties": [],
 				"typeProperties": {
-					"notebookPath": "/caresyn-repo/caresync-project-azure/databricks/bronze_to_silver",
+					"notebookPath": "/caresyn-repo/caresync-project-azure/databricks/silver/bronze_to_silver",
 					"baseParameters": {
 						"table_name": {
 							"value": "@activity('Read Table Details').output.firstRow.bronze_table_name",
