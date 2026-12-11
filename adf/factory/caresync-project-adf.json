@@ -1,0 +1,12 @@
+{
+	"name": "caresync-project-adf",
+	"properties": {
+		"globalParameters": {
+			"email_receipent": {
+				"type": "string",
+				"value": "ovalles1996@gmail.com"
+			}
+		}
+	},
+	"location": "eastus"
+}
